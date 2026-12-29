@@ -2,11 +2,8 @@
 import update from "./update.js";
 export default function (config, pack) {
     game.showExtensionChangeLog([
-        { type: "text", data: "新增全扩注释功能。" },
-        { type: "text", data: "新增注释样式自定义功能" },
-        { type: "text", data: "优化注释样式实时预览与应用性能。" },
-        { type: "text", data: "新增 GirlsBand 武器牌替换机制。" },
-        { type: "text", data: "优化牌堆适配与技能逻辑。" },
+        { type: "text", data: "修改以下角色" },
+        { type: "players", data: ["gb_dachangnainai", "gb_pingzewei", "gb_fengchuanxiangzi", "gb_qingyemoka", "gb_sp_ruoyemu"] },
         { type: "text", data: "修复已知BUG。" },
     ], 'GirlsBand');
     if (!!lib.extensionPack.十周年UI && !!registerDecadeCardSkin) {

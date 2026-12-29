@@ -1448,6 +1448,7 @@ const skill = {
         trigger: {
             global: "roundStart"
         },
+        derivation: "gbjiesha",
         forced: true,
         async content(event, trigger, player) {
             let drawNum = 0
@@ -1638,7 +1639,6 @@ const skill = {
     },
     gbjiesha: {
         audio: false,
-        zhuSkill: true,
         trigger: {
             global: "dieAfter"
         },
@@ -2716,8 +2716,11 @@ const skill = {
             if (result.color == "red") {
                 if (player.canUse("tuixinzhifu", target)) await player.useCard(get.autoViewAs({ name: "tuixinzhifu", isCard: true }), target)
             } else {
-                let cards = target.getCards("h", card => get.suit(card) == result.suit)
-                if (cards.length) await target.discard(cards, player)
+                for (let p of [player, target]) {
+                    let cards = p.getCards("h")
+                    await p.showCards(cards)
+                    await p.discard(cards.filter(card => get.suit(card) == result.suit))
+                }
             }
         }
     },

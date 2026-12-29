@@ -5,7 +5,7 @@ const skills = {
     gblixi: {
         audio: "ext:GirlsBand/audio/skill:2",
         trigger: {
-            player: "useCardToPlayer"
+            player: "useCardToPlayer",
         },
         usable: 5,
         filter(event, player) {
@@ -813,7 +813,7 @@ const skills = {
         },
         async content(event, trigger, player) {
             player.logSkill(event.name, null, null, null, [3])
-            await player.gain(lib.card.ying.getYing(5))
+            await player.gain(lib.card.ying.getYing(4))
         },
         mod: {
             ignoredHandcard(card, player) {
@@ -840,13 +840,10 @@ const skills = {
                 },
                 forced: true,
                 async content(event, trigger, player) {
-                    const cards = trigger.cards.filter(card => get.name(card) == "ying")
-                    for (let i = 0; i < cards.length; i++) {
-                        await player.draw()
-                        if (player.maxHp < 5) {
-                            player.gainMaxHp()
-                            player.recover()
-                        }
+                    await player.draw()
+                    if (player.maxHp < 5) {
+                        player.gainMaxHp()
+                        player.recover()
                     }
                 }
             },
@@ -885,38 +882,22 @@ const skills = {
             player.logSkill(event.name, null, null, null, [1])
             await player.showHandcards(`${get.translation(player)}发动了【貉鸣】`)
             const num = player.countCards("h", card => get.name(card) == "ying")
-            if (num == 1) {
+            if (num == 0) {
                 player.logSkill(event.name, null, null, null, [get.rand(7, 8)])
-                player.loseMaxHp()
-            } else if (num == 2) {
-                player.addTempSkill("gbheming_two", { global: "roundEnd" })
-            } else if (num > 2) {
+                player.loseMaxHp(player.maxHp - 1)
+            } else if (num == 1) {
+                player.gain(lib.card.ying.getYing())
+            } else if (num >= 2) {
                 player.markAuto("gbheming_effect", num, false)
                 player.addTempSkill("gbheming_effect", { global: "roundEnd" })
+            }
+            if (num >= 6) {
+                player.recast(player.getCards("h"))
             }
         }, ai: {
             threaten: 1,
         },
         subSkill: {
-            two: {
-                mod: {
-                    globalTo(target, player, current) {
-                        if (player.getEquip(3)) return current
-                        else return current + 1
-                    }
-                },
-                mark: "true",
-                marktext: "貉",
-                intro: {
-                    name: "貉鸣",
-                    markcount: () => 2,
-                    content(storage, player, skill) {
-                        let str = `你已展示2张【影】，视为拥有以下效果：`
-                        str += "<br><li> 你视为装备+1马"
-                        return str
-                    }
-                }
-            },
             effect: {
                 enable: ["chooseToUse", "chooseToRespond"],
                 mark: "true",
@@ -931,6 +912,8 @@ const skills = {
                             str += "<br><li> 你可以将【影】当做【杀】/【闪】/【酒】/【火攻】使用或打出"
                         } else if (num == 3) {
                             str += "<br><li> 你可以将【影】当做【酒】或【火攻】使用或打出"
+                        } else if (num == 2) {
+                            str += "<br><li> 你可以将【影】当做【酒】使用或打出"
                         }
                         return str
                     }
@@ -943,6 +926,7 @@ const skills = {
                             if (get.type(name) == "basic" || name == "huogong") list.push(name)
                         } else if (num == 4 && ["sha", "shan", "jiu", "huogong"].includes(name)) list.push(name)
                         else if (num == 3 && ["jiu", "huogong"].includes(name)) list.push(name)
+                        else if (num == 2 && ["jiu"].includes(name)) list.push(name)
                     }
                     return player.countCards("hs", card => get.name(card) == "ying") && player.getStorage("gbheming_effect", 0) > 2 && list.some(name => event.filterCard({
                         name: name
@@ -955,6 +939,7 @@ const skills = {
                         if (num > 4 && get.type(name) == "basic" || name == "huogong") list.push(name)
                         else if (num == 4 && ["sha", "shan", "jiu", "huogong"].includes(name)) list.push(name)
                         else if (num == 3 && ["jiu", "huogong"].includes(name)) list.push(name)
+                        else if (num == 2 && ["jiu"].includes(name)) list.push(name)
                     }
                     if (list.includes(name)) return player.countCards("h", "ying") > 0
                 },
@@ -967,6 +952,7 @@ const skills = {
                             if (num > 4 && get.type(name) == "basic" || name == "huogong") list.push(name)
                             else if (num == 4 && ["sha", "shan", "jiu", "huogong"].includes(name)) list.push(name)
                             else if (num == 3 && ["jiu", "huogong"].includes(name)) list.push(name)
+                            else if (num == 2 && ["jiu"].includes(name)) list.push(name)
                         }
                         return ui.create.dialog("貉鸣", [list, "vcard"]);
                     },
@@ -1053,10 +1039,10 @@ const skills = {
             global: "phaseEnd"
         },
         filter(event, player) {
-            return event.player.group == player.group && event.player != player && event.player.getHistory("lose", evt => evt.type == "discard").reduce((num, evt2) => num + evt2.cards.length, 0) >= 2
+            return event.player.group == player.group && event.player != player && event.player.getHistory("lose", evt => evt.type == "discard")
         },
         async content(event, trigger, player) {
-            await player.gain(lib.card.ying.getYing(1))
+            await player.gain(lib.card.ying.getYing())
         }
     },
     // 若叶睦
@@ -1075,6 +1061,8 @@ const skills = {
             return 0.1
         },
         usable: 1,
+        multitarget: true,
+        multiline: true,
         async content(event, trigger, player) {
             for (let target of event.targets.sortBySeat()) {
                 let list = ["选项一"]
@@ -3292,35 +3280,51 @@ const skills = {
     },
     gbqingpiao: {
         audio: false,
-        zhuSkill: true,
+        forced: true,
         trigger: {
-            global: "linkBegin"
+            player: ["linkBegin", "linkAfter"]
         },
         logTarget: "player",
         filter(event, player) {
-            return event.player.group == player.group && _status.currentPhase == event.player
-        },
-        async cost(event, trigger, player) {
-            const target = trigger.player
-            if (target.isLinked()) {
-                event.result = await target.chooseBool(`###${get.prompt(event.skill)}###是否视为使用一张【酒】？`)
-                    .set("ai", () => true)
-                    .forResult()
-            } else {
-                event.result = await target.chooseCard(`###${get.prompt(event.skill)}###是否重铸一张牌？`)
-                    .set("ai", (card) => 6 - get.value(card))
-                    .forResult()
-            }
+            return player.isPhaseUsing()
         },
         async content(event, trigger, player) {
-            const target = trigger.player
-            if (target.isLinked()) {
-                await target.chooseUseTarget({ name: "jiu" }, true)
+            const name = event.triggername
+            if (name == "linkBegin") {
+                player.setStorage("gbqingpiao", player.isLinked())
             } else {
-                await target.recast(event.cards)
+                if (player.isLinked() != player.getStorage("gbqingpiao")) {
+                    player.addMark("gbqingpiao_mark", 1, false)
+                    player.addTempSkill("gbqingpiao_mark")
+                }
+                const targets = game.filterPlayer(target => get.distance(player, target) <= player.countMark("gbqingpiao_mark") && target.countCards("h"))
+                for (let target of targets) {
+                    let next = await target.chooseCard(`轻飘：重铸一张手牌`, "h", true)
+                        .set("ai", (card) => 6 - get.value(card))
+                        .forResult()
+                    await target.recast(next.cards)
+                }
+            }
+        },
+        subSkill: {
+            mark: {
+                onremove: true,
             }
         }
     },
+    gbchahua: {
+        zhuSkill: true,
+        trigger: {
+            global: "phaseBegin",
+        },
+        filter(event, player) {
+            return event.player.group == player.group
+        },
+        async content(event, trigger, player) {
+            trigger.player.link()
+        }
+    },
+
     // 秋山澪
     gbdubai: {
         audio: false,

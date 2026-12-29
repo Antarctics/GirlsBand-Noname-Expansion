@@ -58,10 +58,10 @@ const skills = {
                     player.addTempSkill("gbwuyin_4")
                     break;
                 case "选项五":
-                    let count = player.countSkill("gbtiancai") + 1
+                    let count = player.countSkill("gbtiancai")
                     const { targets: [target] } = await player.chooseTarget("五音⑤：选择一名角色摸三张牌并弃置" + get.cnNumber(count) + "张牌", true).set("ai", target => {
                         const player = get.player()
-                        const num = player.countSkill("gbtiancai") + 1
+                        const num = player.countSkill("gbtiancai")
                         if (num > 3) return -get.attitude(player, target)
                         return get.attitude(player, target)
                     }).forResult()
@@ -1593,16 +1593,16 @@ const skills = {
             switch (control) {
                 case "选项一":
                     let next = await player.chooseToCompare(trigger.player).forResult()
-                    if (next && next.bool) {
+                    if (next?.bool) {
                         player.give(next.player, trigger.player, "giveAuto")
                         trigger.player.addTempSkill("gblingming_effect")
                         trigger.player.markAuto("gblingming_effect", next.player)
                     } else {
-                        cards = next.target
+                        cards = [next.target]
                     }
                     break
                 case "选项二":
-                    player.chooseToDebate([player, trigger.player]).set("callback", async () => {
+                    await player.chooseToDebate([player, trigger.player]).set("callback", async () => {
                         const {
                             bool,
                             opinion,
@@ -1622,10 +1622,10 @@ const skills = {
                         } else {
                             cards = [...red, ...black, ...others].filter(i => i[0] != player).map(i => i[1]).flat()
                         }
-                    })
+                    }).forResult()
                     break
                 case "选项三":
-                    player.chooseToEnsemble([player, trigger.player])
+                    await player.chooseToEnsemble([player, trigger.player])
                         .set("ai", (card) => {
                             let player = get.player()
                             let source = get.event().source
@@ -1663,9 +1663,10 @@ const skills = {
                                 }
                             }
                         })
-                    break
+                        .forResult()
+                    return
             }
-            if (cards) {
+            if (cards?.length) {
                 game.broadcastAll((list) => {
                     for (let card of list) {
                         const namex = "gblingming_" + card.name;
@@ -1680,9 +1681,9 @@ const skills = {
                             lib.translate[namex] = lib.translate[card.name] + "·春华";
                             lib.translate[namex + "_info"] = "由【蛉鸣】技能创造的无效果【延时锦囊牌】";
                         }
+                        player.addJudge(namex, card)
                     }
                 }, cards)
-                await player.addJudge("gblingming_" + next.target.name, next.target)
             }
         },
         subSkill: {
