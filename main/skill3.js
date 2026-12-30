@@ -1409,7 +1409,7 @@ const skills = {
                     }
                     return true
                 }).forResult()
-            if (result.bool) {
+            if (result?.bool) {
                 let cards = result.links;
                 player.showCards(cards)
                 let list = ["选项一", "选项二"]
@@ -2018,7 +2018,7 @@ const skills = {
                     return -get.attitude(get.event().player, target)
                 })
                 .forResult()
-            if (result.bool) {
+            if (result?.bool) {
                 let target = result.targets[0];
                 if (!target.countCards("he")) list.removeArray(["选项一", "选项二"])
                 let choice = await target.chooseControl(list)
@@ -2188,7 +2188,7 @@ const skills = {
                                 return player.canUse(button.link, target, true, true)
                             })
                             .forResult();
-                        if (result.bool) {
+                        if (result?.bool) {
                             let card = result.links[0]
                             await player.useCard(card, target)
                         }
@@ -2552,7 +2552,7 @@ const skills = {
                     })
                     .set("source", player)
                     .forResult();
-                if (result.bool) {
+                if (result?.bool) {
                     if (!p.canAddJudge({ name: "shandian" })) continue
                     let card = get.cards()
                     game.cardsGotoOrdering(card)
@@ -2867,7 +2867,7 @@ const skills = {
                 let next = await player.chooseBool("是否展示你与" + get.translation(target) + "的所有手牌")
                     .set("ai", () => true)
                     .forResult()
-                if (next.bool) {
+                if (next?.bool) {
                     player.showCards(player.getCards("h"))
                     target.showCards(target.getCards("h"))
                 }
@@ -2935,7 +2935,7 @@ const skills = {
                     .set("ai", card => -get.value(card))
                     .set("filterCard", card => !card.hasGaintag("gbqiaoluo_thunder"))
                     .forResult();
-                if (result.bool) {
+                if (result?.bool) {
                     player.showCards(result.cards);
                     player.addGaintag(result.cards, "gbqiaoluo_thunder")
                 }
@@ -2945,7 +2945,7 @@ const skills = {
                     .set("ai", card => -get.value(card))
                     .set("filterCard", card => !card.hasGaintag("gbqiaoluo_fire"))
                     .forResult();
-                if (result.bool) {
+                if (result?.bool) {
                     player.showCards(result.cards);
                     player.addGaintag(result.cards, "gbqiaoluo_fire")
                 }

@@ -233,7 +233,7 @@ const skills = {
                 })
                 .forResult()
             if (result) {
-                if (result.bool) player.gainPlayerCard(event.targets[0])
+                if (result?.bool) player.gainPlayerCard(event.targets[0])
                 else player.damage(event.targets[0])
             }
         },
@@ -391,7 +391,7 @@ const skills = {
                     player.chooseBool("掠菲：是否失去1点体力上限并获得展示的牌？").set("ai", () => get.player().isDamaged())
                 })
                 .then(() => {
-                    if (!result.bool) return
+                    if (!result?.bool) return
                     player.loseMaxHp()
                     game.addTempTag("gblvefei_tag", "掠菲")
                     player.gain(cards, "gain2").gaintag.add("gblvefei_tag")
@@ -749,7 +749,7 @@ const skills = {
                 .forResult()
             let result = await player.chooseToCompare(target).forResult()
             if (result) {
-                if (result.bool) player.draw()
+                if (result?.bool) player.draw()
                 else target.draw()
             }
         },
@@ -888,7 +888,7 @@ const skills = {
             } else if (num == 1) {
                 player.gain(lib.card.ying.getYing())
             } else if (num >= 2) {
-                player.markAuto("gbheming_effect", num, false)
+                player.markAuto("gbheming_effect", num)
                 player.addTempSkill("gbheming_effect", { global: "roundEnd" })
             }
             if (num >= 6) {
@@ -1333,7 +1333,7 @@ const skills = {
                     return val
                 })
                 .forResult()
-            if (result.bool) {
+            if (result?.bool) {
                 await player.gain(result.links[0], "bySelf", "giveAuto", "log")
                 let target = await player.chooseTarget("献忠：视为对一名角色使用【火攻】", true)
                     .set("filterTarget", (card, player, target) => lib.filter.targetEnabledx({
@@ -1426,13 +1426,13 @@ const skills = {
                     var result = await player.chooseTarget("成孤：请选择一名角色弃置" + get.cnNumber(num) + "张牌", true)
                         .set("ai", target => get.attitude(player, target) < 0)
                         .forResult()
-                    if (result.bool) result.targets[0].chooseToDiscard("he", true, num)
+                    if (result?.bool) result.targets[0].chooseToDiscard("he", true, num)
                     break
                 case "选项四":
                     var result = await player.chooseTarget("成孤：请选择一名角色摸" + get.cnNumber(num) + "张牌", true)
                         .set("ai", target => get.attitude(player, target) > 0)
                         .forResult()
-                    if (result.bool) await result.targets[0].draw(num)
+                    if (result?.bool) await result.targets[0].draw(num)
                     break
             }
         },
@@ -1459,7 +1459,7 @@ const skills = {
                 const result = await target.chooseCard("喵梦：请选择一张手牌置于武将牌上", "h", true)
                     .set("ai", card => 6 - get.value(card))
                     .forResult()
-                if (result.bool) {
+                if (result?.bool) {
                     const next = target.addToExpansion(result.cards, "giveAuto")
                     next.gaintag.add("gbmiaomeng_fire")
                     await next
@@ -1624,7 +1624,7 @@ const skills = {
                 let result = await player.chooseButton(["若叶", "移去一张火", [event.targets[1].getExpansions("gbmiaomeng_fire"), "card"]], true)
                     .set("ai", (button) => get.value(button.link))
                     .forResult()
-                if (result.bool) {
+                if (result?.bool) {
                     await event.targets[1].discard(result.links[0], player, "giveAuto")
                     if (!event.targets[1].hasExpansions("gbmiaomeng_fire")) event.targets[1].unmarkSkill("gbmiaomeng_fire")
                     player.addTempSkill("gbruoye_1")
@@ -1633,7 +1633,7 @@ const skills = {
                 let result = await player.chooseButton(["若叶", "移去一张火", [event.targets[0].getExpansions("gbmiaomeng_fire"), "card"]], true)
                     .set("ai", (button) => get.value(button.link))
                     .forResult()
-                if (result.bool) {
+                if (result?.bool) {
                     await event.targets[0].discard(result.links[0], player, "giveAuto")
                     if (!event.targets[0].hasExpansions("gbmiaomeng_fire")) event.targets[0].unmarkSkill("gbmiaomeng_fire")
                     player.addTempSkill("gbruoye_1")
@@ -1684,7 +1684,7 @@ const skills = {
             let result = await player.chooseCard("信身：请选择一张手牌", "h", true)
                 .set("ai", card => 6 - get.value(card))
                 .forResult()
-            if (result.bool) {
+            if (result?.bool) {
                 player.addToExpansion(result.cards, "giveAuto", "bySelf").gaintag.add("gbxinshen")
             }
         },
@@ -1745,7 +1745,7 @@ const skills = {
             player.markAuto("gbyongling_used", target)
             player.addTempSkill("gbyongling_used")
             let result = await player.chooseToCompare(target).forResult()
-            if (result.bool) {
+            if (result?.bool) {
                 let num = 0
                 if (target.countCards("h")) num++;
                 if (target.countCards("e")) num++;
@@ -2023,7 +2023,7 @@ const skills = {
                     next = switchToAuto();
                 }
                 let result = await next
-                if (result.bool) {
+                if (result?.bool) {
                     game.broadcastAll(
                         function (player, result) {
                             player.addTempSkill(result.skill, {
@@ -2059,7 +2059,7 @@ const skills = {
                     else return 0
                 })
                 .forResult()
-            if (result.bool) {
+            if (result?.bool) {
                 event.result = {
                     bool: true,
                     cards: result.cards
@@ -2166,7 +2166,7 @@ const skills = {
                     }
                 })
                 .forResult()
-            if (result.bool) {
+            if (result?.bool) {
                 if (result.links[0] == "give") {
                     let choice = await player.chooseCardTarget()
                         .set("forced", true)
@@ -2316,7 +2316,7 @@ const skills = {
                         return get.attitude(player, target) < 0
                     })
                     .forResult()
-                if (result.bool) {
+                if (result?.bool) {
                     player.gainPlayerCard("h", result.targets[0], true)
                 }
             } else {
@@ -2327,7 +2327,7 @@ const skills = {
                     })
                     .set("filterTarget", (card, player, target) => player != target)
                     .forResult()
-                if (result.bool) {
+                if (result?.bool) {
                     await player.give(event.cards, result.targets[0], "giveAuto")
                     let card = (await result.targets[0].chooseCard(`素食：将一张牌交给${get.translation(player)}`, "he", true)
                         .set("ai", (card) => 6 - get.value(card))
@@ -2412,7 +2412,7 @@ const skills = {
                         }
                     })
                     .forResult()
-                if (result.bool) {
+                if (result?.bool) {
                     switch (result.links[0]) {
                         case "give":
                             if (!current.countCards("h")) return
@@ -2482,7 +2482,7 @@ const skills = {
                 })
                 .set("source", player)
                 .forResult()
-            if (result.bool) {
+            if (result?.bool) {
                 await event.targets[0].give(result.cards, player, "giveAuto")
                 event.targets[0].addSkill("gbqiuhuang")
             } else {
@@ -2529,7 +2529,7 @@ const skills = {
                     return get.attitude(event.player, event.source) > 0
                 })
                 .forResult()
-            if (!result.bool) return
+            if (!result?.bool) return
             const next = target.useCard(get.autoViewAs({ name: "tao", isCard: true }), player)
             await next
             if (player.isDying()) return
@@ -2828,7 +2828,7 @@ const skills = {
                         const result = await player.chooseTarget("宣泄：请选择一名角色获得『空箱』中的所有牌", true)
                             .set("ai", target => get.attitude(get.player(), target))
                             .forResult()
-                        if (result.bool) await player.give(player.getExpansions("gbkongxiang"), result.targets[0], "giveAuto")
+                        if (result?.bool) await player.give(player.getExpansions("gbkongxiang"), result.targets[0], "giveAuto")
                     })
             }
         },
@@ -2855,7 +2855,7 @@ const skills = {
                     return -get.value(card)
                 })
                 .forResult()
-            if (result.bool) {
+            if (result?.bool) {
                 const next = player.addToExpansion(result.cards, "giveAuto")
                 next.gaintag.add("gbxuzi")
                 await next
@@ -2925,12 +2925,12 @@ const skills = {
                 .set("num", num)
                 .set("ai", button => button.link == "give" ? target.countCards("he") - 3 > get.event().num : target.hp > 1)
                 .forResult()
-            if (!result.bool) return
+            if (!result?.bool) return
             if (result.links[0] == "damage") {
                 const next = await target.chooseButton(["声无：请选择并获得一张牌", player.getExpansions("gbxuzi")], true)
                     .set("ai", button => get.value(button.link))
                     .forResult()
-                if (next.bool) await target.gain(next.links, "giveAuto", "log")
+                if (next?.bool) await target.gain(next.links, "giveAuto", "log")
                 await target.damage()
             } else {
                 const next = await target.chooseCard("声无：请选择" + get.cnNumber(num) + "张牌置于" + get.translation(player) + "的武将牌上", "he", num, true)
@@ -3109,7 +3109,7 @@ const skills = {
                             })
                             .set("target", target)
                             .forResult()
-                        if (!result.bool) return
+                        if (!result?.bool) return
                         await player.recast(result.cards)
                         await target.loseHp()
                     }
@@ -3343,7 +3343,7 @@ const skills = {
             const result = await player.chooseTarget(2, "独白：请选择两名角色", true)
                 .set("ai", target => get.attitude(player, target) < 0)
                 .forResult()
-            if (!result.bool) return
+            if (!result?.bool) return
             for (const target of result.targets) await target.link(true)
             if (!player.storage.gbdubai) {
                 await player.recast(player.getCards("h"))
@@ -3439,7 +3439,7 @@ const skills = {
                 const result = await player.chooseBool("鼓风：是否重置自身并回复1点体力？")
                     .set("ai", () => player.isDamaged())
                     .forResult()
-                if (result.bool) {
+                if (result?.bool) {
                     await player.link(false)
                     await player.recover()
                 }

@@ -633,7 +633,7 @@ const skills = {
                         return get.effect(target, { name: "guohe_copy", position: "ej" }, player, player);
                     })
                     .forResult()
-                if (next.bool) {
+                if (next?.bool) {
                     player.logSkill(event.name)
                     await player.discardPlayerCard({ target: next.targets[0], position: "ej", forced: true });
                     let link = next.links[0]

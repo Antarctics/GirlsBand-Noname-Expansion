@@ -830,7 +830,7 @@ const skill = {
                     return player.getUseValue(button.link)
                 })
                 .forResult()
-            if (result.bool) {
+            if (result?.bool) {
                 const next = player.addToExpansion(result.links, "giveAuto", "bySelf")
                 next.gaintag.add("gbqixiang")
                 await next
@@ -1223,7 +1223,7 @@ const skill = {
                     .set("filterTarget", (card, player, target) => target.hasMark("gbyouzi"))
                     .set("ai", target => get.attitude(player, target) < 0)
                     .forResult()
-                if (result.bool) {
+                if (result?.bool) {
                     result.targets[0].clearMark("gbyouzi")
                     result.targets[0].updateMark("gbyouzi")
                 }
@@ -1789,7 +1789,7 @@ const skill = {
             const result = await trigger.player.chooseButton(["蔷薇：请选择获得" + get.cnNumber(num) + "张『孤』", player.getExpansions("gbgugao")], 2, true)
                 .set("ai", button => get.value(button.link))
                 .forResult()
-            if (result.bool) await trigger.player.gain(result.links, "giveAuto")
+            if (result?.bool) await trigger.player.gain(result.links, "giveAuto")
             if (trigger.player.countCards("he")) await player.gainPlayerCard(trigger.player, "he", true)
         }
     },
@@ -2997,7 +2997,7 @@ const skill = {
                             return cards.sort((a, b) => (get.value(b, target) - get.value(a, target)) * att)[0] == card
                         })
                         .forResult()
-                    if (result.bool) {
+                    if (result?.bool) {
                         await player.lose(result.cards, ui.cardPile).set("insert_card", true)
                         game.log(player, "将", get.cnNumber(result.cards.length), "张牌置于了", "#y牌堆顶")
                     }
