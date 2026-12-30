@@ -661,11 +661,12 @@ const skill = {
         logTarget: "targets",
         async cost(event, trigger, player) {
             event.result = await player.chooseTarget(get.prompt2(event.skill))
-                .set("filterTarget", lib.filter.notMe)
+                .set("filterTarget", (card, player, target) => target != player && !game.getGlobalHistory("everything", evt => evt.name == "gbduoluo").flatMap(evt => evt.targets).includes(target))
                 .set("ai", target => get.attitude(player, target) < 0)
                 .forResult()
         },
         async content(event, trigger, player) {
+            player.removeStorage("gbduoluo_used")
             const target = event.targets[0]
             const entries = [
                 {
@@ -698,6 +699,7 @@ const skill = {
                 const used = player.getStorage("gbduoluo_used")
                 const available = entries.filter(entry => !used.includes(entry.key))
                 if (!available.length) break
+                if (!chooser.isIn()) break
                 const list = available.map(entry => entry.key)
                 const choiceList = [
                     "获得3张【影】，本回合" + get.translation(chooser) + "的【影】均视为【杀】",
@@ -771,16 +773,12 @@ const skill = {
                 if (!result.control || result.control == "cancel2") break
                 game.log(chooser, "选择了", "#g【堕落】", "的", "#y" + result.control)
                 player.markAuto("gbduoluo_used", [result.control])
-                player.addTempSkill("gbduoluo_used")
                 const entry = entries.find(entry => entry.key == result.control)
                 await entry.run(chooser, other)
                 if (result.control == "选项四") break
             }
         },
         subSkill: {
-            used: {
-                onremove: true
-            },
             temp: {
                 onremove: true,
                 mod: {
